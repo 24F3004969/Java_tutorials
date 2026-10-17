@@ -10,6 +10,10 @@ import java.util.Map;
  */
 public class Maps {
     public static void main(String[] args) {
+        int []z={5,9,12,11};
+        for(int t:z){
+            System.out.println(t);
+        }
         Map<Integer,String> m=new HashMap<>();
         m.put(5,"ds");
         m.put(15,"ds");

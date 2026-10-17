@@ -3,11 +3,11 @@ package org.java_tutorials.dsa.helal_anwar;
 public class EX
 {
     public static void main(String[] args) {
-        Pattern p = new Pattern("K","😘",5);
+        Pattern p = new Pattern("Shezaa","*",5);
         p.print();
         System.out.println();
-        p.setStr("Moshu");
-        p.setChar("😘");
+        p.setStr("Blu");
+        p.setChar("X");
         p.print();
     }
 }

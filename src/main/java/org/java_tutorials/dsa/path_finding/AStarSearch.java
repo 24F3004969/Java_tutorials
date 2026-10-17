@@ -418,9 +418,8 @@ public class AStarSearch {
             }*/
         }
 
-        if (!foundDest)
-            System.out.println(
-                    "Failed to find the destination cell");
+        System.out.println(
+                "Failed to find the destination cell");
         return null;
     }
 }

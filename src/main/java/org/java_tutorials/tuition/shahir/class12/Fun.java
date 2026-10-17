@@ -4,13 +4,24 @@ import static java.lang.IO.*;
 
 public class Fun {
     public static void main(String[] args) {
+        for (int i = 0; i < 1000; i++) {
+            Point pr=new Point(i,i);
+        }
         Point p1 = new Point(1, 1);
         Point p2 = new Point(2, 2);
-        System.out.println(Geometry.distance(p1, p2));
-        Point p3 = Geometry.midPoint(p1, p2);
-        System.out.println(p3);
-        println(Geometry.centroid(p1, p2, new  Point(1, 2)));
-        var p=Geometry.divideLineInRatio(p1,p2,1.5);
-        println(Geometry.divideLineInRatio(p1,p2,(float) p.x));
+        int a = 10, b = 20;
+        a = b;
+        p1 = new Point(p2.x, p2.y);
+        System.out.println(p1);
+        System.out.println(p2);
+        System.out.println(a);
+        System.out.println(b);
+        a = 30;
+        println(a);
+        println(b);
+        p1.x = 40;
+        println(p1);
+        println(p2);
+
     }
 }

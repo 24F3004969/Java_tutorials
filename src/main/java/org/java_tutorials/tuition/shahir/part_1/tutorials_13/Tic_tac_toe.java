@@ -9,17 +9,17 @@ class Tic_tac_toe implements Brain {
     String val = "X";
 
     public static void main(String[] args) {
-       /* System.out.println("Welcome to tic tac toe");
+        System.out.println("Welcome to tic tac toe");
         Tic_tac_toe game = new Tic_tac_toe();
-        game.start();*/
-        Board bo=new Board(new Cursor(0,2,Colors.BLUE));
+        game.start();
+       /* Board bo=new Board(new Cursor(0,2,Colors.BLUE));
         var board=bo.getChessBoard();
         for (int i = 0; i <= 2; i++) {
             for (int j = 0; j < 3; j++) {
                 board[i][j] = new Box(null, false);
             }
         }
-        bo.draw("",20);
+        bo.draw("",20);*/
     }
 
     void start() {
