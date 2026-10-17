@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>GradeEd Student Growth Tracker</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #fff;
+            --text: #172033;
+            --muted: #6b7280;
+            --line: #e6e9f0;
+            --brand: #1687d9;
+            --brand2: #0b5ea8;
+            --green: #20a464;
+            --yellow: #d69b00;
+            --red: #d9485f;
+            --shadow: 0 8px 24px rgba(20, 32, 55, .07);
+            --radius: 16px
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text)
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer;
+            border: 0
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 270px;
+            background: #101a2c;
+            color: #fff;
+            padding: 22px 16px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: auto
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 20px;
+            padding: 8px 10px 20px
+        }
+
+        .brand small {
+            display: block;
+            color: #93a3bd;
+            font-weight: 500;
+            font-size: 11px;
+            margin-top: 5px
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .nav button {
+            background: transparent;
+            color: #c9d2e2;
+            text-align: left;
+            padding: 11px 12px;
+            border-radius: 10px
+        }
+
+        .nav button.active,
+        .nav button:hover {
+            background: #1d304c;
+            color: #fff
+        }
+
+        .sidebar .bottom {
+            margin-top: 20px;
+            border-top: 1px solid #2a3850;
+            padding-top: 16px
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0
+        }
+
+        .topbar {
+            height: 70px;
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            z-index: 10
+        }
+
+        .crumb {
+            font-weight: 700
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .btn {
+            padding: 9px 13px;
+            border-radius: 10px;
+            background: #eef3f9;
+            color: #24334d;
+            font-weight: 700
+        }
+
+        .btn.primary {
+            background: var(--brand);
+            color: #fff
+        }
+
+        .btn.danger {
+            background: #fdecef;
+            color: #b62943
+        }
+
+        .btn.ghost {
+            background: transparent;
+            border: 1px solid var(--line)
+        }
+
+        .content {
+            padding: 24px 28px 50px;
+            max-width: 1500px;
+            margin: auto
+        }
+
+        .grid {
+            display: grid;
+            gap: 16px
+        }
+
+        .g4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr))
+        }
+
+        .g3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr))
+        }
+
+        .g2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr))
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px
+        }
+
+        .card h3,
+        .card h2 {
+            margin: 0 0 12px
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .kpi {
+            font-size: 30px;
+            font-weight: 800
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .bar {
+            height: 9px;
+            background: #edf0f5;
+            border-radius: 20px;
+            overflow: hidden
+        }
+
+        .fill {
+            height: 100%;
+            background: var(--brand);
+            border-radius: 20px
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 24px 0 12px
+        }
+
+        .table-wrap {
+            overflow: auto
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        .table th,
+        .table td {
+            padding: 11px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: 13px;
+            white-space: nowrap
+        }
+
+        .table th {
+            color: #667085;
+            font-size: 12px;
+            background: #fafbfc
+        }
+
+        .pill {
+            display: inline-flex;
+            padding: 4px 8px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 800
+        }
+
+        .low,
+        .mastered,
+        .improved {
+            background: #e8f8f0;
+            color: #147c4d
+        }
+
+        .moderate,
+        .developing,
+        .watch {
+            background: #fff6da;
+            color: #946a00
+        }
+
+        .high,
+        .needs,
+        .intervention {
+            background: #fdecef;
+            color: #b62943
+        }
+
+        .form {
+            display: grid;
+            gap: 12px
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 5px
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            border: 1px solid #dfe4ec;
+            border-radius: 9px;
+            padding: 9px;
+            background: #fff
+        }
+
+        .field textarea {
+            min-height: 85px;
+            resize: vertical
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px
+        }
+
+        .row3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px
+        }
+
+        .score {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .score button {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: #eef1f5;
+            font-weight: 800
+        }
+
+        .score button.on {
+            background: var(--brand);
+            color: #fff
+        }
+
+        .student-head {
+            display: flex;
+            gap: 16px;
+            align-items: center
+        }
+
+        .avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
+            background: #dceffd;
+            color: #0c6cab;
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            font-size: 21px
+        }
+
+        .student-select {
+            min-width: 250px
+        }
+
+        .empty {
+            padding: 50px;
+            text-align: center;
+            color: var(--muted)
+        }
+
+        .toast {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            background: #172033;
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: none;
+            z-index: 100
+        }
+
+        .modal-back {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 18, 35, .48);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 20px
+        }
+
+        .modal {
+            background: #fff;
+            width: min(760px, 100%);
+            max-height: 90vh;
+            overflow: auto;
+            border-radius: 18px;
+            padding: 22px
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px
+        }
+
+        .close {
+            background: #eef1f5;
+            border-radius: 9px;
+            width: 34px;
+            height: 34px
+        }
+
+        .checkgrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px
+        }
+
+        .check {
+            border: 1px solid var(--line);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .small {
+            font-size: 12px
+        }
+
+        .report {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 22px
+        }
+
+        .report h1 {
+            margin-top: 0
+        }
+
+        .tag {
+            font-weight: 800;
+            color: var(--brand2)
+        }
+
+        @media (max-width: 1000px) {
+            .sidebar {
+                width: 220px
+            }
+
+            .g4 {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        @media (max-width: 720px) {
+            .app {
+                display: block
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto
+            }
+
+            .nav {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .topbar {
+                position: static
+            }
+
+            .content {
+                padding: 18px
+            }
+
+            .g4,
+            .g3,
+            .g2,
+            .row,
+            .row3,
+            .checkgrid {
+                grid-template-columns: 1fr
+            }
+
+            .student-select {
+                min-width: 0;
+                width: 100%
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">GradeEd<span style="color:#59b9ff">.</span><small>Student Growth & Parent
+            Reporting</small></div>
+        <div class="nav" id="nav"></div>
+        <div class="bottom">
+            <button class="navbtn btn" style="width:100%" onclick="openSettings()">⚙ Manage
+                Pages
+            </button>
+            <button class="navbtn btn" style="width:100%;margin-top:8px" onclick="resetDemo()">↻
+                Reset Demo Data
+            </button>
+        </div>
+    </aside>
+    <main class="main">
+        <header class="topbar">
+            <div class="crumb" id="crumb">Dashboard</div>
+            <div class="actions"><select class="student-select" id="studentPicker"
+                                         onchange="selectStudent(this.value)"></select>
+                <button class="btn primary"
+                        onclick="openStudentModal()">+ Add Student
+                </button>
+            </div>
+        </header>
+        <section class="content" id="app"></section>
+    </main>
+</div>
+<div class="modal-back" id="modalBack">
+    <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+    const KEY = 'gradeed_student_tracker_v1';
+    const defaultPages = [
+        {id: 'dashboard', name: 'Dashboard', icon: '▦', type: 'dashboard'},
+        {id: 'profile', name: 'Student Profile', icon: '◉', type: 'profile'},
+        {id: 'weakness', name: 'Chapter & Concept Weakness', icon: '◎', type: 'weakness'},
+        {id: 'syllabus', name: 'Syllabus & Portion', icon: '✓', type: 'syllabus'},
+        {id: 'backlog', name: 'Backlog Risk', icon: '⚑', type: 'backlog'},
+        {id: 'wellbeing', name: 'Emotional Well-being', icon: '♡', type: 'wellbeing'},
+        {id: 'engagement', name: 'Engagement Score', icon: '↗', type: 'engagement'},
+        {id: 'satisfaction', name: 'Student Satisfaction', icon: '★', type: 'satisfaction'},
+        {id: 'intervention', name: 'Interventions & Improvement', icon: '⚡', type: 'intervention'},
+        {id: 'growth', name: 'Learning Growth', icon: '↟', type: 'growth'},
+        {id: 'mastery', name: 'Concept Mastery', icon: '◒', type: 'mastery'},
+        {id: 'risk', name: 'Academic Risk', icon: '⚠', type: 'risk'},
+        {id: 'report', name: 'Monthly Parent Report', icon: '▤', type: 'report'}
+    ];
+    const emotional = ['Confidence', 'Motivation', 'Exam stress', 'Feeling overwhelmed', 'Concentration', 'Fear of failure', 'Confidence in difficult subjects', 'Sleep/rest affecting studies', 'Ability to manage workload', 'Willingness to ask doubts', 'Feeling comfortable in class'];
+    const engagement = [['Attendance %', 'percent'], ['Late arrivals', 'number'], ['Early departures', 'number'], ['Homework submission %', 'percent'], ['Homework quality', 'score'], ['Participation in class', 'score'], ['Questions asked', 'number'], ['Doubts raised', 'number'], ['Doubts resolved', 'number'], ['Revision frequency', 'score'], ['Test participation', 'score'], ['Re-test participation', 'score'], ['Classroom attentiveness', 'score'], ['Group activity participation', 'score'], ['Willingness to attempt difficult questions', 'score']];
+    const satisfaction = ['Understanding of classes', 'Teacher explanation', 'Doubt-solving', 'Study material', 'Tests', 'Homework', 'Classroom environment', 'Pace of teaching', 'Comfort asking questions', 'Overall satisfaction'];
+    const demo = {
+        pages: defaultPages, students: [{
+            id: 's1',
+            name: 'Aarav Kumar',
+            class: '10',
+            board: 'ICSE',
+            phone: '',
+            guardian: 'Mr. Kumar',
+            attendance: 92,
+            subjects: {
+                Mathematics: {
+                    weakness: [{
+                        chapter: 'Quadratic Equations',
+                        status: 'Weak',
+                        concepts: [['Factorisation', 'Strong'], ['Formula application', 'Moderate'], ['Word problems', 'Weak'], ['Application-based questions', 'Weak']]
+                    }]
+                }, Science: {weakness: []}
+            },
+            syllabus: [{
+                subject: 'Mathematics',
+                chapter: 'Quadratic Equations',
+                completion: '2026-09-10',
+                r1: '2026-09-17',
+                r2: '',
+                r3: '',
+                practice: true,
+                test: true,
+                retest: false,
+                doubt: true
+            }],
+            emotional: Object.fromEntries(emotional.map(x => [x, 3])),
+            engagement: Object.fromEntries(engagement.map(x => [x[0], x[1] == 'percent' ? 92 : x[1] == 'number' ? 2 : 3])),
+            satisfaction: Object.fromEntries(satisfaction.map(x => [x, 4])),
+            interventions: [{
+                problem: 'Algebraic word problems',
+                intervention: '3 additional practice sessions + 20 targeted questions.',
+                initial: 42,
+                retest: 61,
+                retest2: 78,
+                status: 'Improved'
+            }],
+            growth: {previous: 62, current: 76},
+            mastery: [{subject: 'Mathematics', chapter: 'Quadratic Equations', status: 'Developing', score: 68}],
+            risk: {
+                fallingMarks: 1,
+                backlog: 2,
+                attendance: 1,
+                homework: 1,
+                stress: 2,
+                confidence: 2,
+                mistakes: 2,
+                revision: 1,
+                avoidance: 1
+            }
+        }]
+    };
+    let state = load();
+    let active = 'dashboard';
+    let currentId = state.students[0]?.id || null;
+
+    function load() {
+        try {
+            let x = JSON.parse(localStorage.getItem(KEY));
+            return x && x.students ? x : structuredClone(demo)
+        } catch (e) {
+            return structuredClone(demo)
+        }
+    }
+
+    function save() {
+        localStorage.setItem(KEY, JSON.stringify(state))
+    }
+
+    function student() {
+        return state.students.find(s => s.id === currentId)
+    }
+
+    function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, m => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[m]))
+    }
+
+    function toast(t) {
+        let x = document.getElementById('toast');
+        x.textContent = t;
+        x.style.display = 'block';
+        setTimeout(() => x.style.display = 'none', 1800)
+    }
+
+    function pct(n) {
+        return Math.max(0, Math.min(100, Number(n) || 0))
+    }
+
+    function riskPill(v) {
+        let cls = v === 'High' || v === 'Intervention Required' ? 'high' : v === 'Moderate' || v === 'Watch' ? 'moderate' : 'low';
+        return `<span class="pill ${cls}">${esc(v)}</span>`
+    }
+
+    function nav() {
+        document.getElementById('nav').innerHTML = state.pages.map(p => `<button class="navbtn ${active === p.id ? 'active' : ''}" onclick="go('${p.id}')">${p.icon} &nbsp;${esc(p.name)}</button>`).join('')
+    }
+
+    function picker() {
+        let p = document.getElementById('studentPicker');
+        p.innerHTML = state.students.map(s => `<option value="${s.id}" ${s.id === currentId ? 'selected' : ''}>${esc(s.name)} — Class ${esc(s.class)}</option>`).join('') || '<option>No students</option>'
+    }
+
+    function go(id) {
+        active = id;
+        render()
+    };
+
+    function selectStudent(id) {
+        currentId = id;
+        render()
+    }
+
+    function render() {
+        nav();
+        picker();
+        let page = state.pages.find(p => p.id === active);
+        document.getElementById('crumb').textContent = page?.name || 'Dashboard';
+        document.getElementById('app').innerHTML = state.students.length ? renderPage(page) : emptyStudents()
+    }
+
+    function emptyStudents() {
+        return `<div class="card empty"><h2>No student records yet</h2><p>Add a student to start tracking performance.</p><button class="btn primary" onclick="openStudentModal()">+ Add Student</button></div>`
+    }
+
+    function header() {
+        let s = student();
+        return `<div class="card student-head"><div class="avatar">${esc((s.name || '?').split(' ').map(x => x[0]).slice(0, 2).join(''))}</div><div style="flex:1"><h2 style="margin:0">${esc(s.name)}</h2><div class="muted">Class ${esc(s.class)} • ${esc(s.board)} • Guardian: ${esc(s.guardian || '—')}</div></div><button class="btn" onclick="openStudentModal('${s.id}')">Edit Student</button><button class="btn danger" onclick="deleteStudent('${s.id}')">Delete</button></div>`
+    }
+
+    function renderPage(p) {
+        if (!p) return '';
+        if (p.type === 'dashboard') return dashboard();
+        if (p.type === 'profile') return header() + profile();
+        if (p.type === 'weakness') return header() + weakness();
+        if (p.type === 'syllabus') return header() + syllabus();
+        if (p.type === 'backlog') return header() + backlog();
+        if (p.type === 'wellbeing') return header() + ratings('Exam Pressure & Emotional Well-being', emotional, 'emotional');
+        if (p.type === 'engagement') return header() + engagementView();
+        if (p.type === 'satisfaction') return header() + ratings('Student Satisfaction', satisfaction, 'satisfaction');
+        if (p.type === 'intervention') return header() + interventions();
+        if (p.type === 'growth') return header() + growth();
+        if (p.type === 'mastery') return header() + mastery();
+        if (p.type === 'risk') return risk();
+        if (p.type === 'report') return header() + report();
+        return customPage(p)
+    }
+
+    function dashboard() {
+        let s = student();
+        let growth = s.growth || {previous: 0, current: 0};
+        let avg = Object.values(s.emotional || {}).reduce((a, b) => a + b, 0) / (Object.keys(s.emotional || {}).length || 1);
+        let eng = Object.values(s.engagement || {}).map((v, i) => engagement[i][1] === 'percent' ? v / 20 : v).reduce((a, b) => a + b, 0) / (Object.keys(s.engagement || {}).length || 1);
+        return `<div class="section-title"><div><h2 style="margin:0">Student Growth Dashboard</h2><div class="muted">Monthly overview for ${esc(s.name)}</div></div><button class="btn primary" onclick="go('report')">View Parent Report</button></div>${header()}<div class="grid g4" style="margin-top:16px"><div class="card"><div class="kpi">${pct(s.attendance)}%</div><div class="kpi-label">Attendance</div><div class="bar" style="margin-top:12px"><div class="fill" style="width:${pct(s.attendance)}%"></div></div></div><div class="card"><div class="kpi">${growth.current}%</div><div class="kpi-label">Current Learning Score</div><div class="bar" style="margin-top:12px"><div class="fill" style="width:${pct(growth.current)}%"></div></div></div><div class="card"><div class="kpi">${Math.round(avg * 20)}%</div><div class="kpi-label">Well-being Index</div><div class="bar" style="margin-top:12px"><div class="fill" style="width:${Math.round(avg * 20)}%"></div></div></div><div class="card"><div class="kpi">${riskLabel(s)}</div><div class="kpi-label">Academic Risk</div><div style="margin-top:10px">${riskPill(riskLabel(s))}</div></div></div><div class="grid g2" style="margin-top:16px"><div class="card"><h3>Top Priority Areas</h3>${topWeaknesses(s)}</div><div class="card"><h3>Recent Intervention</h3>${s.interventions?.length ? `<b>${esc(s.interventions.at(-1).problem)}</b><p class="muted">${esc(s.interventions.at(-1).intervention)}</p><b>${s.interventions.at(-1).initial}% → ${s.interventions.at(-1).retest2 || s.interventions.at(-1).retest}%</b> ${riskPill(s.interventions.at(-1).status)}` : '<span class="muted">No interventions recorded.</span>'}</div></div>`
+    }
+
+    function topWeaknesses(s) {
+        let out = [];
+        (s.subjects || {});
+        for (let sub in s.subjects || {}) for (let w of s.subjects[sub].weakness || []) if (w.status === 'Weak') out.push(`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(sub)} — ${esc(w.chapter)}</b> ${riskPill('High')}<div class="small muted">${w.concepts.filter(c => c[1] === 'Weak').map(c => esc(c[0])).join(', ')}</div></div>`);
+        return out.join('') || '<span class="muted">No weak areas recorded.</span>'
+    }
+
+    function profile() {
+        let s = student();
+        return `<div class="section-title"><h3>Student Information</h3><button class="btn" onclick="openStudentModal('${s.id}')">Edit fields</button></div><div class="card"><div class="row3"><div><b>Student</b><div class="muted">${esc(s.name)}</div></div><div><b>Class / Board</b><div class="muted">${esc(s.class)} / ${esc(s.board)}</div></div><div><b>Guardian</b><div class="muted">${esc(s.guardian || '—')}</div></div><div><b>Phone</b><div class="muted">${esc(s.phone || '—')}</div></div><div><b>Attendance</b><div class="muted">${pct(s.attendance)}%</div></div><div><b>Record ID</b><div class="muted">${esc(s.id)}</div></div></div></div>`
+    }
+
+    function weakness() {
+        let s = student();
+        return `<div class="section-title"><h3>Chapter & Concept Weakness Tracking</h3><button class="btn primary" onclick="openWeaknessModal()">+ Add Chapter</button></div><div class="grid g2">${Object.entries(s.subjects || {}).map(([sub, d]) => `<div class="card"><h3>${esc(sub)}</h3>${(d.weakness || []).map((w, i) => `<div style="border:1px solid var(--line);padding:13px;border-radius:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>${esc(w.chapter)}</b>${riskPill(w.status)}</div><div style="margin-top:10px">${w.concepts.map((c, j) => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #f0f1f4"><span>${esc(c[0])}</span>${riskPill(c[1])}</div>`).join('')}</div><div style="margin-top:10px"><button class="btn small" onclick="editWeakness('${sub}',${i})">Edit</button> <button class="btn danger small" onclick="deleteWeakness('${sub}',${i})">Delete</button></div></div>`).join('') || '<span class="muted">No chapter records.</span>'}</div>`).join('')}</div>`
+    }
+
+    function syllabus() {
+        let s = student();
+        return `<div class="section-title"><h3>Syllabus & Portion Monitoring</h3><button class="btn primary" onclick="openSyllabusModal()">+ Add Portion</button></div><div class="card table-wrap"><table class="table"><tr><th>Subject</th><th>Chapter</th><th>Completion</th><th>Revision 1</th><th>Revision 2</th><th>Revision 3</th><th>Practice</th><th>Test</th><th>Re-test</th><th>Doubts</th><th></th></tr>${(s.syllabus || []).map((x, i) => `<tr><td>${esc(x.subject)}</td><td>${esc(x.chapter)}</td><td>${esc(x.completion || '—')}</td><td>${esc(x.r1 || '—')}</td><td>${esc(x.r2 || '—')}</td><td>${esc(x.r3 || '—')}</td><td>${x.practice ? '✓' : '—'}</td><td>${x.test ? '✓' : '—'}</td><td>${x.retest ? 'Required' : '—'}</td><td>${x.doubt ? '✓' : '—'}</td><td><button class="btn small" onclick="editSyllabus(${i})">Edit</button> <button class="btn danger small" onclick="deleteSyllabus(${i})">Delete</button></td></tr>`).join('')}</table></div>`
+    }
+
+    function backlog() {
+        let s = student();
+        let score = Object.values(s.risk || {}).reduce((a, b) => a + Number(b || 0), 0);
+        let level = score >= 15 ? 'High' : score >= 8 ? 'Moderate' : 'Low';
+        return `<div class="section-title"><h3>Backlog Risk Score</h3><button class="btn primary" onclick="openRiskModal('backlog')">Edit Risk Factors</button></div><div class="grid g3"><div class="card"><div class="kpi">${score}</div><div class="kpi-label">Backlog Risk Points</div></div><div class="card"><h3>Status</h3>${riskPill(level)}</div><div class="card"><h3>Meaning</h3><div class="muted">${level === 'High' ? 'Immediate intervention is recommended.' : level === 'Moderate' ? 'Monitor closely and plan support.' : 'Current backlog appears manageable.'}</div></div></div>`
+    }
+
+    function ratings(title, items, key) {
+        let s = student(), obj = s[key] || {};
+        return `<div class="section-title"><h3>${title}</h3><button class="btn primary" onclick="saveRatings('${key}')">Save All</button></div><div class="grid g2">${items.map(x => {
+            let v = obj[x] || 3;
+            return `<div class="card"><b>${esc(x)}</b><div class="score" style="margin-top:10px">${[1, 2, 3, 4, 5].map(n => `<button class="${v == n ? 'on' : ''}" data-rating="${key}" data-name="${esc(x)}" onclick="setRating(this,${n})">${n}</button>`).join('')}</div><div class="small muted" style="margin-top:7px">1 = very low / poor · 5 = very high / excellent</div></div>`
+        }).join('')}</div>`
+    }
+
+    let pendingRatings = {};
+
+    function setRating(btn, n) {
+        btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        let k = btn.dataset.rating, nm = btn.dataset.name;
+        (pendingRatings[k] ??= {})[nm] = n
+    }
+
+    function saveRatings(key) {
+        let s = student();
+        s[key] = {...(s[key] || {}), ...(pendingRatings[key] || {})};
+        save();
+        pendingRatings[key] = {};
+        toast('Ratings saved');
+        render()
+    }
+
+    function engagementView() {
+        let s = student();
+        return `<div class="section-title"><h3>Student Engagement Score</h3><button class="btn primary" onclick="saveEngagement()">Save All</button></div><div class="grid g2">${engagement.map(x => {
+            let v = s.engagement?.[x[0]] ?? 0;
+            return `<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(x[0])}</b><span class="tag" id="ev-${CSS.escape(x[0])}">${esc(v)}${x[1] === 'percent' ? '%' : ''}</span></div><input style="width:100%;margin-top:12px" type="range" min="0" max="${x[1] === 'percent' ? 100 : 5}" step="1" value="${v}" data-eng="${esc(x[0])}" oninput="this.previousElementSibling.textContent=this.value+'${x[1] === 'percent' ? '%' : ''}'"/></div>`
+        }).join('')}</div>`
+    }
+
+    function saveEngagement() {
+        let s = student();
+        document.querySelectorAll('[data-eng]').forEach(e => s.engagement[e.dataset.eng] = Number(e.value));
+        save();
+        toast('Engagement saved')
+    }
+
+    function interventions() {
+        let s = student();
+        return `<div class="section-title"><h3>Intervention & Improvement Tracking</h3><button class="btn primary" onclick="openInterventionModal()">+ Add Intervention</button></div>${(s.interventions || []).map((x, i) => `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between"><h3>${esc(x.problem)}</h3>${riskPill(x.status)}</div><p><b>Intervention:</b> ${esc(x.intervention)}</p><div class="grid g3"><div><b>Initial</b><div class="kpi">${x.initial}%</div></div><div><b>Re-test</b><div class="kpi">${x.retest}%</div></div><div><b>Second re-test</b><div class="kpi">${x.retest2 || '—'}${x.retest2 ? '%' : ''}</div></div></div><div style="margin-top:10px"><button class="btn" onclick="editIntervention(${i})">Edit</button> <button class="btn danger" onclick="deleteIntervention(${i})">Delete</button></div></div>`).join('') || '<div class="card empty">No interventions yet.</div>'}`
+    }
+
+    function growth() {
+        let s = student(), g = s.growth || {previous: 0, current: 0};
+        let diff = g.current - g.previous;
+        return `<div class="section-title"><h3>Learning Growth Score</h3><button class="btn primary" onclick="openGrowthModal()">Edit Scores</button></div><div class="grid g3"><div class="card"><div class="kpi">${g.previous}%</div><div class="kpi-label">Previous Performance</div></div><div class="card"><div class="kpi">${g.current}%</div><div class="kpi-label">Current Performance</div></div><div class="card"><div class="kpi">${diff >= 0 ? '+' : ''}${diff}%</div><div class="kpi-label">Growth</div></div></div><div class="card" style="margin-top:16px"><h3>Growth interpretation</h3><p>${diff > 10 ? 'Strong improvement.' : diff > 0 ? 'Positive improvement; continue current interventions.' : diff === 0 ? 'Performance is stable; investigate stalled areas.' : 'Performance has declined; review academic and emotional risk factors.'}</p></div>`
+    }
+
+    function mastery() {
+        let s = student();
+        return `<div class="section-title"><h3>Concept Mastery Score</h3><button class="btn primary" onclick="openMasteryModal()">+ Add Chapter</button></div><div class="card table-wrap"><table class="table"><tr><th>Subject</th><th>Chapter</th><th>Score</th><th>Mastery</th><th></th></tr>${(s.mastery || []).map((x, i) => `<tr><td>${esc(x.subject)}</td><td>${esc(x.chapter)}</td><td>${x.score}%</td><td>${riskPill(x.status)}</td><td><button class="btn small" onclick="editMastery(${i})">Edit</button> <button class="btn danger small" onclick="deleteMastery(${i})">Delete</button></td></tr>`).join('')}</table></div>`
+    }
+
+    function risk() {
+        let s = student();
+        let factors = s.risk || {};
+        let score = Object.values(factors).reduce((a, b) => a + Number(b || 0), 0);
+        let level = score >= 15 ? 'Intervention Required' : score >= 8 ? 'Watch' : 'Low Risk';
+        return `<div class="section-title"><h3>Academic Risk Score</h3><button class="btn primary" onclick="openRiskModal('academic')">Edit Risk Factors</button></div><div class="grid g3"><div class="card"><div class="kpi">${score}/27</div><div class="kpi-label">Risk Score</div></div><div class="card"><h3>Status</h3>${riskPill(level)}</div><div class="card"><h3>Risk factors</h3><div class="muted">Falling marks, backlog, attendance, homework, stress, confidence, mistakes, revision and subject avoidance.</div></div></div><div class="card" style="margin-top:16px"><h3>Factor breakdown</h3><div class="table-wrap"><table class="table"><tr><th>Factor</th><th>Points (0–3)</th></tr>${Object.entries({
+            fallingMarks: 'Falling marks',
+            backlog: 'Increasing backlog',
+            attendance: 'Low attendance',
+            homework: 'Low homework completion',
+            stress: 'High exam pressure',
+            confidence: 'Low confidence',
+            mistakes: 'Repeated mistakes',
+            revision: 'Poor revision',
+            avoidance: 'Avoidance of difficult subjects'
+        }).map(([k, v]) => `<tr><td>${v}</td><td>${factors[k] || 0}</td></tr>`).join('')}</table></div></div>`
+    }
+
+    function report() {
+        let s = student(), g = s.growth || {previous: 0, current: 0}, risk = riskLabel(s);
+        return `<div class="section-title"><div><h2 style="margin:0">Monthly Parent Report</h2><div class="muted">A parent-friendly summary of ${esc(s.name)}'s progress</div></div><button class="btn primary" onclick="window.print()">Print / Save PDF</button></div><div class="report"><h1>${esc(s.name)} — Monthly Performance Report</h1><p class="muted">Class ${esc(s.class)} • ${esc(s.board)} • Generated ${new Date().toLocaleDateString('en-IN')}</p><div class="grid g4"><div><b>Attendance</b><div class="kpi">${s.attendance}%</div></div><div><b>Previous → Current</b><div class="kpi">${g.previous}% → ${g.current}%</div></div><div><b>Growth</b><div class="kpi">${g.current - g.previous >= 0 ? '+' : ''}${g.current - g.previous}%</div></div><div><b>Academic Risk</b><div style="margin-top:8px">${riskPill(risk)}</div></div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>Key Academic Areas</h3>${topWeaknesses(s)}<h3 style="margin-top:24px">Interventions & Improvement</h3>${(s.interventions || []).map(x => `<p><b>${esc(x.problem)}:</b> ${esc(x.initial)}% → ${esc(x.retest)}% → ${esc(x.retest2 || '—')}%. ${esc(x.intervention)}</p>`).join('') || '<p class="muted">No intervention recorded this month.</p>'}<h3 style="margin-top:24px">Parent Discussion Points</h3><ul><li>Review weak concepts and the recommended practice plan.</li><li>Encourage regular revision and doubt asking.</li><li>Discuss workload, confidence and exam pressure.</li></ul><p class="muted" style="margin-top:30px">This report is based on the records maintained in the GradeEd Student Growth Tracker.</p></div>`
+    }
+
+    function riskLabel(s) {
+        let score = Object.values(s.risk || {}).reduce((a, b) => a + Number(b || 0), 0);
+        return score >= 15 ? 'Intervention Required' : score >= 8 ? 'Watch' : 'Low Risk'
+    }
+
+    function customPage(p) {
+        return `<div class="card"><div class="section-title"><h2>${esc(p.name)}</h2><button class="btn" onclick="editPage('${p.id}')">Edit Page</button></div><p class="muted">This is a fully editable custom page. Add your own fields and notes using the page editor.</p><textarea id="custom-${p.id}" style="width:100%;min-height:260px;border:1px solid var(--line);border-radius:10px;padding:12px">${esc(p.content || '')}</textarea><button class="btn primary" style="margin-top:10px" onclick="saveCustom('${p.id}')">Save Content</button></div>`
+    }
+
+    function saveCustom(id) {
+        let p = state.pages.find(x => x.id === id);
+        p.content = document.getElementById('custom-' + id).value;
+        save();
+        toast('Page saved')
+    }
+
+    function openModal(title, body, saveFn) {
+        document.getElementById('modal').innerHTML = `<div class="modal-head"><h2 style="margin:0">${title}</h2><button class="close" onclick="closeModal()">×</button></div>${body}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="${saveFn}">Save</button></div>`;
+        document.getElementById('modalBack').style.display = 'flex'
+    }
+
+    function closeModal() {
+        document.getElementById('modalBack').style.display = 'none'
+    }
+
+    function openStudentModal(id) {
+        let s = id ? state.students.find(x => x.id === id) : {
+            name: '',
+            class: '10',
+            board: 'ICSE',
+            guardian: '',
+            phone: '',
+            attendance: 90
+        };
+        openModal(id ? 'Edit Student' : 'Add Student', `<div class="form"><div class="row"><div class="field"><label>Student name</label><input id="f-name" value="${esc(s.name)}"></div><div class="field"><label>Class</label><input id="f-class" value="${esc(s.class)}"></div></div><div class="row"><div class="field"><label>Board</label><select id="f-board"><option ${s.board === 'ICSE' ? 'selected' : ''}>ICSE</option><option ${s.board === 'CBSE' ? 'selected' : ''}>CBSE</option><option>Other</option></select></div><div class="field"><label>Attendance %</label><input id="f-att" type="number" min="0" max="100" value="${s.attendance ?? 90}"></div></div><div class="row"><div class="field"><label>Parent / Guardian</label><input id="f-guardian" value="${esc(s.guardian)}"></div><div class="field"><label>Phone</label><input id="f-phone" value="${esc(s.phone)}"></div></div></div>`, id ? `saveStudent('${id}')` : 'saveStudent()')
+    }
+
+    function saveStudent(id) {
+        let s = id ? state.students.find(x => x.id === id) : {
+            id: 's' + Date.now(),
+            subjects: {},
+            syllabus: [],
+            emotional: Object.fromEntries(emotional.map(x => [x, 3])),
+            engagement: Object.fromEntries(engagement.map(x => [x[0], x[1] === 'percent' ? 90 : 3])),
+            satisfaction: Object.fromEntries(satisfaction.map(x => [x, 3])),
+            interventions: [],
+            growth: {previous: 0, current: 0},
+            mastery: [],
+            risk: {}
+        };
+        Object.assign(s, {
+            name: document.getElementById('f-name').value.trim() || 'Unnamed Student',
+            class: document.getElementById('f-class').value,
+            board: document.getElementById('f-board').value,
+            attendance: Number(document.getElementById('f-att').value),
+            guardian: document.getElementById('f-guardian').value,
+            phone: document.getElementById('f-phone').value
+        });
+        if (!id) state.students.push(s);
+        currentId = s.id;
+        save();
+        closeModal();
+        toast(id ? 'Student updated' : 'Student added');
+        render()
+    }
+
+    function deleteStudent(id) {
+        let s = state.students.find(x => x.id === id);
+        if (!confirm(`Delete ${s?.name || 'this student'} and all their records?`)) return;
+        state.students = state.students.filter(x => x.id !== id);
+        currentId = state.students[0]?.id || null;
+        save();
+        render()
+    }
+
+    function openWeaknessModal(existingSub = '', existingIdx = -1) {
+        let s = student(), w = existingIdx >= 0 ? s.subjects[existingSub].weakness[existingIdx] : {
+            chapter: '',
+            status: 'Weak',
+            concepts: [['', 'Moderate']]
+        };
+        openModal(existingIdx >= 0 ? 'Edit Chapter' : 'Add Chapter', `<div class="form"><div class="row"><div class="field"><label>Subject</label><input id="w-sub" value="${esc(existingSub)}" placeholder="Mathematics"></div><div class="field"><label>Chapter</label><input id="w-ch" value="${esc(w.chapter)}"></div></div><div class="field"><label>Chapter status</label><select id="w-status"><option>Strong</option><option ${w.status === 'Moderate' ? 'selected' : ''}>Moderate</option><option ${w.status === 'Weak' ? 'selected' : ''}>Weak</option></select></div><div class="field"><label>Concepts (one per line: Concept | Strong/Moderate/Weak)</label><textarea id="w-concepts">${esc(w.concepts.map(c => c.join(' | ')).join('\n'))}</textarea></div></div>`, `saveWeakness('${existingSub}',${existingIdx})`)
+    }
+
+    function saveWeakness(oldSub, idx) {
+        let s = student(), sub = document.getElementById('w-sub').value.trim() || 'General', w = {
+            chapter: document.getElementById('w-ch').value.trim(),
+            status: document.getElementById('w-status').value,
+            concepts: document.getElementById('w-concepts').value.split('\n').filter(Boolean).map(l => {
+                let [a, b] = l.split('|').map(x => x.trim());
+                return [a, b || 'Moderate']
+            })
+        };
+        s.subjects = s.subjects || {};
+        s.subjects[sub] = s.subjects[sub] || {weakness: []};
+        if (idx >= 0 && oldSub === sub) s.subjects[sub].weakness[idx] = w; else {
+            if (idx >= 0 && s.subjects[oldSub]) s.subjects[oldSub].weakness.splice(idx, 1);
+            s.subjects[sub].weakness.push(w)
+        }
+        save();
+        closeModal();
+        render()
+    }
+
+    function editWeakness(sub, i) {
+        openWeaknessModal(sub, i)
+    }
+
+    function deleteWeakness(sub, i) {
+        if (!confirm('Delete this chapter record?')) return;
+        student().subjects[sub].weakness.splice(i, 1);
+        save();
+        render()
+    }
+
+    function openSyllabusModal(idx = -1) {
+        let x = idx >= 0 ? student().syllabus[idx] : {
+            subject: 'Mathematics',
+            chapter: '',
+            completion: '',
+            r1: '',
+            r2: '',
+            r3: '',
+            practice: false,
+            test: false,
+            retest: false,
+            doubt: false
+        };
+        openModal(idx >= 0 ? 'Edit Portion' : 'Add Portion', `<div class="form"><div class="row"><div class="field"><label>Subject</label><input id="sy-sub" value="${esc(x.subject)}"></div><div class="field"><label>Chapter</label><input id="sy-ch" value="${esc(x.chapter)}"></div></div><div class="row3">${[['sy-completion', 'Completion'], ['sy-r1', 'Revision 1'], ['sy-r2', 'Revision 2']].map(a => `<div class="field"><label>${a[1]}</label><input id="${a[0]}" type="date" value="${esc(x[a[0].replace('sy-', '')])}"></div>`).join('')}</div><div class="row"><div class="field"><label>Revision 3</label><input id="sy-r3" type="date" value="${esc(x.r3)}"></div><div class="field"><label>Flags</label><div class="checkgrid"><label class="check"><input id="sy-practice" type="checkbox" ${x.practice ? 'checked' : ''}> Practice completed</label><label class="check"><input id="sy-test" type="checkbox" ${x.test ? 'checked' : ''}> Test completed</label><label class="check"><input id="sy-retest" type="checkbox" ${x.retest ? 'checked' : ''}> Re-test required</label><label class="check"><input id="sy-doubt" type="checkbox" ${x.doubt ? 'checked' : ''}> Doubt clearance</label></div></div></div></div>`, idx >= 0 ? `saveSyllabus(${idx})` : 'saveSyllabus()')
+    }
+
+    function saveSyllabus(idx = -1) {
+        let s = student(), x = {
+            subject: document.getElementById('sy-sub').value,
+            chapter: document.getElementById('sy-ch').value,
+            completion: document.getElementById('sy-completion').value,
+            r1: document.getElementById('sy-r1').value,
+            r2: document.getElementById('sy-r2').value,
+            r3: document.getElementById('sy-r3').value,
+            practice: document.getElementById('sy-practice').checked,
+            test: document.getElementById('sy-test').checked,
+            retest: document.getElementById('sy-retest').checked,
+            doubt: document.getElementById('sy-doubt').checked
+        };
+        if (idx >= 0) s.syllabus[idx] = x; else s.syllabus.push(x);
+        save();
+        closeModal();
+        render()
+    }
+
+    function editSyllabus(i) {
+        openSyllabusModal(i)
+    }
+
+    function deleteSyllabus(i) {
+        if (confirm('Delete this portion record?')) {
+            student().syllabus.splice(i, 1);
+            save();
+            render()
+        }
+    }
+
+    function openInterventionModal(idx = -1) {
+        let x = idx >= 0 ? student().interventions[idx] : {
+            problem: '',
+            intervention: '',
+            initial: 0,
+            retest: 0,
+            retest2: 0,
+            status: 'Improved'
+        };
+        openModal(idx >= 0 ? 'Edit Intervention' : 'Add Intervention', `<div class="form"><div class="field"><label>Problem identified</label><input id="i-problem" value="${esc(x.problem)}"></div><div class="field"><label>Intervention</label><textarea id="i-intervention">${esc(x.intervention)}</textarea></div><div class="row3"><div class="field"><label>Initial score %</label><input id="i-initial" type="number" value="${x.initial}"></div><div class="field"><label>Re-test %</label><input id="i-retest" type="number" value="${x.retest}"></div><div class="field"><label>Second re-test %</label><input id="i-retest2" type="number" value="${x.retest2 || 0}"></div></div><div class="field"><label>Current status</label><select id="i-status"><option>Improved</option><option>Developing</option><option>Intervention Required</option></select></div></div>`, idx >= 0 ? `saveIntervention(${idx})` : 'saveIntervention()')
+    }
+
+    function saveIntervention(idx = -1) {
+        let s = student(), x = {
+            problem: document.getElementById('i-problem').value,
+            intervention: document.getElementById('i-intervention').value,
+            initial: Number(document.getElementById('i-initial').value),
+            retest: Number(document.getElementById('i-retest').value),
+            retest2: Number(document.getElementById('i-retest2').value),
+            status: document.getElementById('i-status').value
+        };
+        if (idx >= 0) s.interventions[idx] = x; else s.interventions.push(x);
+        save();
+        closeModal();
+        render()
+    }
+
+    function editIntervention(i) {
+        openInterventionModal(i)
+    }
+
+    function deleteIntervention(i) {
+        if (confirm('Delete intervention?')) {
+            student().interventions.splice(i, 1);
+            save();
+            render()
+        }
+    }
+
+    function openGrowthModal() {
+        let g = student().growth || {};
+        openModal('Edit Learning Growth', `<div class="row"><div class="field"><label>Previous performance %</label><input id="g-prev" type="number" value="${g.previous || 0}"></div><div class="field"><label>Current performance %</label><input id="g-cur" type="number" value="${g.current || 0}"></div></div>`, 'saveGrowth()')
+    }
+
+    function saveGrowth() {
+        student().growth = {
+            previous: Number(document.getElementById('g-prev').value),
+            current: Number(document.getElementById('g-cur').value)
+        };
+        save();
+        closeModal();
+        render()
+    }
+
+    function openMasteryModal(idx = -1) {
+        let x = idx >= 0 ? student().mastery[idx] : {
+            subject: 'Mathematics',
+            chapter: '',
+            score: 50,
+            status: 'Developing'
+        };
+        openModal(idx >= 0 ? 'Edit Mastery' : 'Add Chapter', `<div class="row"><div class="field"><label>Subject</label><input id="m-sub" value="${esc(x.subject)}"></div><div class="field"><label>Chapter</label><input id="m-ch" value="${esc(x.chapter)}"></div></div><div class="row"><div class="field"><label>Mastery score %</label><input id="m-score" type="number" min="0" max="100" value="${x.score}"></div><div class="field"><label>Status</label><select id="m-status"><option>Mastered</option><option ${x.status === 'Developing' ? 'selected' : ''}>Developing</option><option ${x.status === 'Needs Intervention' ? 'selected' : ''}>Needs Intervention</option></select></div></div>`, idx >= 0 ? `saveMastery(${idx})` : 'saveMastery()')
+    }
+
+    function saveMastery(idx = -1) {
+        let s = student(), x = {
+            subject: document.getElementById('m-sub').value,
+            chapter: document.getElementById('m-ch').value,
+            score: Number(document.getElementById('m-score').value),
+            status: document.getElementById('m-status').value
+        };
+        if (idx >= 0) s.mastery[idx] = x; else s.mastery.push(x);
+        save();
+        closeModal();
+        render()
+    }
+
+    function editMastery(i) {
+        openMasteryModal(i)
+    }
+
+    function deleteMastery(i) {
+        if (confirm('Delete mastery record?')) {
+            student().mastery.splice(i, 1);
+            save();
+            render()
+        }
+    }
+
+    function openRiskModal(kind) {
+        let r = student().risk || {};
+        let labels = {
+            fallingMarks: 'Falling marks',
+            backlog: 'Increasing backlog',
+            attendance: 'Low attendance',
+            homework: 'Low homework completion',
+            stress: 'High exam pressure',
+            confidence: 'Low confidence',
+            mistakes: 'Repeated mistakes',
+            revision: 'Poor revision',
+            avoidance: 'Avoidance of difficult subjects'
+        };
+        openModal('Edit Academic Risk Factors', `<div class="grid g2">${Object.entries(labels).map(([k, v]) => `<div class="field"><label>${v}</label><select id="r-${k}"><option value="0">0 — None</option><option value="1" ${r[k] == 1 ? 'selected' : ''}>1 — Low</option><option value="2" ${r[k] == 2 ? 'selected' : ''}>2 — Moderate</option><option value="3" ${r[k] == 3 ? 'selected' : ''}>3 — High</option></select></div>`).join('')}</div>`, 'saveRisk()')
+    }
+
+    function saveRisk() {
+        let s = student();
+        s.risk = s.risk || {};
+        Object.keys({
+            fallingMarks: 1,
+            backlog: 1,
+            attendance: 1,
+            homework: 1,
+            stress: 1,
+            confidence: 1,
+            mistakes: 1,
+            revision: 1,
+            avoidance: 1
+        }).forEach(k => s.risk[k] = Number(document.getElementById('r-' + k).value));
+        save();
+        closeModal();
+        render()
+    }
+
+    function openSettings() {
+        let body = `<div class="form"><div class="card" style="background:#fafbfc"><b>Every page is editable.</b><div class="small muted">Rename, reorder, add, or delete pages. Core tracker pages remain functional; custom pages are free-form.</div></div>${state.pages.map((p, i) => `<div class="row" style="align-items:end"><div class="field"><label>Page ${i + 1}</label><input id="pn-${p.id}" value="${esc(p.name)}"></div><div style="display:flex;gap:6px"><button class="btn" onclick="movePage(${i},-1)">↑</button><button class="btn" onclick="movePage(${i},1)">↓</button><button class="btn danger" onclick="deletePage('${p.id}')">Delete</button></div></div>`).join('')}<button class="btn" onclick="addCustomPage()">+ Add Custom Page</button></div>`;
+        openModal('Manage Pages', body, 'savePages()')
+    }
+
+    function savePages() {
+        state.pages.forEach(p => {
+            let e = document.getElementById('pn-' + p.id);
+            if (e) p.name = e.value || p.name
+        });
+        save();
+        closeModal();
+        render()
+    }
+
+    function addCustomPage() {
+        state.pages.push({id: 'custom' + Date.now(), name: 'New Custom Page', icon: '＋', type: 'custom', content: ''});
+        save();
+        openSettings()
+    }
+
+    function deletePage(id) {
+        if (state.pages.length <= 1) return alert('Keep at least one page.');
+        if (!confirm('Delete this page?')) return;
+        state.pages = state.pages.filter(p => p.id !== id);
+        if (active === id) active = state.pages[0].id;
+        save();
+        openSettings()
+    }
+
+    function movePage(i, d) {
+        let j = i + d;
+        if (j < 0 || j >= state.pages.length) return;
+        [state.pages[i], state.pages[j]] = [state.pages[j], state.pages[i]];
+        save();
+        openSettings()
+    }
+
+    function editPage(id) {
+        openSettings()
+    }
+
+    function resetDemo() {
+        if (confirm('Reset all app data to the original demo? This removes your current records.')) {
+            state = structuredClone(demo);
+            currentId = state.students[0]?.id || null;
+            active = 'dashboard';
+            save();
+            render()
+        }
+    }
+
+    document.getElementById('modalBack').addEventListener('click', e => {
+        if (e.target.id === 'modalBack') closeModal()
+    });
+    render();
+</script>
+</body>
+
+</html>
