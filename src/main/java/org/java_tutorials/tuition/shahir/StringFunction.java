@@ -1,7 +1,5 @@
 package org.java_tutorials.tuition.shahir;
 
-import java.util.Arrays;
-import java.util.Locale;
 import java.util.Scanner;
 
 class Remove {
