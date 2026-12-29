@@ -52,5 +52,5 @@ void main() {
             {8}           // 9
     };
 
-    dfsFindAllPath(grid, 0, 8);
+    IO.println(dfsFindAllPath(grid, 0, 8));
 }

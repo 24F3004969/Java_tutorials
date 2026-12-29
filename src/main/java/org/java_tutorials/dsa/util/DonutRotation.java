@@ -20,7 +20,7 @@ public class DonutRotation {
             A += 0.08;
             B += 0.04;
             System.out.print(draw_frames(b, w, h));
-            Thread.sleep(300);
+            Thread.sleep(10);
         }
     }
 
